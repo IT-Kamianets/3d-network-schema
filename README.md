@@ -16,6 +16,34 @@ Like every engine package, it holds no game rules. Game events use names namespa
 
 **one session → Unity / server / web / stats / AI**
 
+### Install and use from npm
+
+The schemas are published as the npm package [`@wawjs/3d-network-schema`](https://www.npmjs.com/package/@wawjs/3d-network-schema). The package ships JSON only (no code): the schema files under `schema/v1/`, the examples, and the docs. Its version is the `schemaVersion` of the newest schema (package `1.0.0` carries network schema `1.0.0`). The `$id`s and `$ref`s are not changed, so Ajv resolves the files against each other.
+
+```sh
+npm install @wawjs/3d-network-schema
+```
+
+There is no single root schema: `session`, `message` and `replay` are each a top-level document, while `result` and `common` hold definitions the others reference. In Node (ESM) with Ajv 2020-12, validate a message:
+
+```js
+import Ajv2020 from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
+import common from '@wawjs/3d-network-schema/v1/common.schema.json' with { type: 'json' };
+import session from '@wawjs/3d-network-schema/v1/session.schema.json' with { type: 'json' };
+import result from '@wawjs/3d-network-schema/v1/result.schema.json' with { type: 'json' };
+import message from '@wawjs/3d-network-schema/v1/message.schema.json' with { type: 'json' };
+
+const ajv = new Ajv2020({ strict: true, strictRequired: false, allErrors: true });
+addFormats(ajv);
+for (const schema of [common, session, result]) ajv.addSchema(schema);
+
+const validate = ajv.compile(message);
+if (!validate(document)) console.error(validate.errors);
+```
+
+To validate a replay, add `message` to the added schemas and compile `replay.schema.json` instead. In a bundler (Vite, webpack, esbuild) the same imports work: JSON modules with the `type: 'json'` import attribute are supported, and nothing needs `require`. The examples are exported too: `@wawjs/3d-network-schema/examples/arena-replay.example.json`. Unity and other runtimes keep linking to the files in this repository. See [`AI.md`](AI.md) for coding agents and [`BREAKING.md`](BREAKING.md) for changes that need action.
+
 ### Schema v1
 
 Files live under [`schema/v1/`](schema/v1/), written as JSON Schema (2020-12), the same as `3d-scene-schema`.

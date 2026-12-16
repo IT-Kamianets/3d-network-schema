@@ -1,0 +1,11 @@
+name: Feature request
+description: A new field, enum value or type for the schema.
+labels: ['feature']
+body:
+    - type: textarea
+      id: description
+      attributes:
+          label: What you need
+          description: The use case, and the shape of the data you would expect.
+      validations:
+          required: true

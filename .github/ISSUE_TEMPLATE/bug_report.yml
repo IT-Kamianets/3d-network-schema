@@ -1,0 +1,18 @@
+name: Bug report
+description: A schema rejects a valid document, accepts an invalid one, or is wrong or unclear.
+labels: ['bug']
+body:
+    - type: input
+      id: version
+      attributes:
+          label: Package version
+          description: For example `@wawjs/3d-network-schema@1.0.0`.
+      validations:
+          required: true
+    - type: textarea
+      id: description
+      attributes:
+          label: What happens
+          description: The document, the schema file, what you expected and what happened instead. Add the validator errors.
+      validations:
+          required: true
